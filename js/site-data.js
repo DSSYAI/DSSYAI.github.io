@@ -16,6 +16,16 @@ window.SITE_DATA = {
   // 小工具 & 作品陈列馆（新增工具只需在 tools/ 放一个 HTML 文件，再往这里加一条记录）
   tools: [
     {
+      id: "boids-lab",
+      icon: "📐",
+      title: "Boids 鸟群几何实验室",
+      badge: "极简手势 · 算法可视化",
+      badgeStyle: "cyan",
+      url: "tools/boids-lab.html",
+      desc: "纯白极简几何风的 Reynolds 1986 鸟群沙盒！左键框选并拖拽指定飞向、右键吸引/驱散、双击放飞新鸟，支持透视单鸟感知圆与三色受力向量。",
+      tags: ["Boids算法", "纯手势", "交互实验"]
+    },
+    {
       id: "tavern-gacha",
       icon: "🎴",
       title: "酒馆奇遇盲盒机",

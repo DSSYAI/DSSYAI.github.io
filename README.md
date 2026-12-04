@@ -7,6 +7,7 @@
 - `index.html`：主页（个人名片、工具陈列、Markdown 博客阅读器）
 - `tavern.html`：酒馆猫猫秘密小屋（互动壁炉、四宠舞台、专属 3D 棱镜卡）
 - `tools/`：独立 HTML 小工具 / 小游戏目录
+  - `tools/boids-lab.html`：Boids 鸟群几何实验室（纯白极简手势沙盒与算法向量透视）
   - `tools/prism-palette.html`：液态金属棱镜调色盘 & CSS 生成器
   - `tools/tavern-gacha.html`：酒馆奇遇盲盒机（支持本地图鉴与 JSON 导入/导出）
 - `posts/`：Markdown 文章目录
