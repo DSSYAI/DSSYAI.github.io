@@ -277,12 +277,12 @@
       <input type="range" id="slCoh" min="0" max="3.5" step="0.05" value="1.00" />
     </div>
     <div class="param-item">
-      <label><span>感知半径 Radius</span><strong id="valRad">78px</strong></label>
-      <input type="range" id="slRad" min="30" max="160" step="2" value="78" />
+      <label><span>感知半径 Radius</span><strong id="valRad">50px</strong></label>
+      <input type="range" id="slRad" min="30" max="160" step="2" value="50" />
     </div>
     <div class="param-item">
-      <label><span>飞行速度 Speed</span><strong id="valSpd">3.4</strong></label>
-      <input type="range" id="slSpd" min="1.2" max="6.5" step="0.1" value="3.4" />
+      <label><span>飞行速度 Speed</span><strong id="valSpd">2.00</strong></label>
+      <input type="range" id="slSpd" min="1.0" max="6.5" step="0.05" value="2.00" />
     </div>
     <div class="param-item" style="display:flex;align-items:flex-end;gap:8px;">
       <button class="bar-btn active" style="flex:1;padding:6px 8px;" onclick="resetParams()">重置默认</button>
@@ -305,13 +305,13 @@
       <button class="bar-btn active" id="btnTrails" onclick="toggleTrails()">尾迹: 开</button>
       <button class="bar-btn" id="btnRightMode" onclick="toggleRightMode()">右键: 吸引</button>
       <span class="mono-sep">|</span>
-      <button class="bar-btn" id="btnPause" onclick="togglePause()">暂停</button>
+      <button class="bar-btn" id="btnPause" onclick="togglePause()" title="快捷键：空格键 (Space)">暂停 (Space)</button>
       <button class="bar-btn" id="btnStep" onclick="stepOnce()" disabled>单步 +1</button>
       <button class="bar-btn" id="btnParams" onclick="toggleDrawer()">参数 ▴</button>
     </div>
 
     <div class="gesture-hint">
-      左键框选 → 再拖拉箭头转向 · 右键按住引导 · 双击放飞新鸟
+      左键框选 → 再拖拉箭头转向 · 右键按住引导 · 双击放飞新鸟 · 空格暂停
     </div>
   </footer>
 
@@ -341,8 +341,8 @@
       sepWeight: 1.55,
       aliWeight: 1.20,
       cohWeight: 1.00,
-      perception: 78,
-      maxSpeed: 3.4,
+      perception: 50,
+      maxSpeed: 2.00,
       maxForce: 0.11,
       sepDist: 25
     };
@@ -948,7 +948,7 @@
     function togglePause() {
       paused = !paused;
       const btn = document.getElementById("btnPause");
-      btn.textContent = paused ? "继续" : "暂停";
+      btn.textContent = paused ? "继续 (Space)" : "暂停 (Space)";
       btn.classList.toggle("active", paused);
       document.getElementById("btnStep").disabled = !paused;
     }
@@ -972,7 +972,7 @@
         ["slAli", "valAli", "aliWeight", (v) => Number(v).toFixed(2)],
         ["slCoh", "valCoh", "cohWeight", (v) => Number(v).toFixed(2)],
         ["slRad", "valRad", "perception", (v) => v + "px"],
-        ["slSpd", "valSpd", "maxSpeed", (v) => Number(v).toFixed(1)]
+        ["slSpd", "valSpd", "maxSpeed", (v) => Number(v).toFixed(2)]
       ];
       for (const [slId, valId, key, fmt] of map) {
         const sl = document.getElementById(slId);
@@ -995,7 +995,7 @@
       document.getElementById("slRad").value = cfg.perception;
       document.getElementById("valRad").textContent = cfg.perception + "px";
       document.getElementById("slSpd").value = cfg.maxSpeed;
-      document.getElementById("valSpd").textContent = cfg.maxSpeed.toFixed(1);
+      document.getElementById("valSpd").textContent = cfg.maxSpeed.toFixed(2);
     }
 
     function resetFlock() {
