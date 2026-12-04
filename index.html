@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prism Tavern · 暗夜棱镜酒馆</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <style>
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(179, 136, 255, 0.14);
+      border: 1px solid rgba(179, 136, 255, 0.35);
+      color: var(--accent-purple);
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 900;
+      line-height: 1.22;
+      background: linear-gradient(95deg, var(--text-main), var(--accent-purple), var(--accent-cyan), var(--accent-pink));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-desc {
+      margin: 12px 0 20px;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* 右侧棱镜小卡片舞台 */
+    .mini-holo-stage {
+      perspective: 900px;
+      display: flex;
+      justify-content: center;
+    }
+    .mini-holo {
+      width: 100%;
+      max-width: 340px;
+      border-radius: 18px;
+      padding: 3px;
+      background: linear-gradient(135deg, #ff7eb3, #ffd166, #70f3ff, #b388ff);
+      background-size: 240% 240%;
+      animation: prismFlow 7s ease infinite;
+      transition: transform 0.14s ease-out;
+      box-shadow: 0 22px 46px rgba(0,0,0,0.45);
+    }
+    .mini-holo-inner {
+      border-radius: 16px;
+      background: var(--surface-solid);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .mini-holo-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: overlay;
+      opacity: 0.65;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.85), rgba(112,243,255,0.35) 35%, transparent 72%);
+    }
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      text-align: center;
+    }
+    .mini-stat-box {
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-subtle);
+    }
+    .mini-stat-box strong {
+      display: block;
+      font-size: 16px;
+      color: var(--accent-gold);
+    }
+    .mini-stat-box span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* 博客筛选栏 */
+    .blog-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-pill {
+      cursor: pointer;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .filter-pill:hover, .filter-pill.active {
+      color: var(--text-main);
+      border-color: rgba(179, 136, 255, 0.55);
+      background: rgba(179, 136, 255, 0.16);
+    }
+    .search-input {
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-soft);
+      color: var(--text-main);
+      font-size: 13px;
+      min-width: 210px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    /* 博客列表项 */
+    .post-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .post-card {
+      cursor: pointer;
+    }
+    .post-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .post-title {
+      margin: 4px 0 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .post-summary {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* 文章阅读模态弹窗 */
+    .reader-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(5, 7, 14, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .reader-backdrop.open { display: flex; }
+    .reader-box {
+      width: 100%;
+      max-width: 780px;
+      max-height: 86vh;
+      border-radius: 22px;
+      padding: 1.5px;
+      background: linear-gradient(125deg, #ff7eb3, #ffd166, #70f3ff, #b388ff);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7);
+      display: flex;
+    }
+    .reader-inner {
+      width: 100%;
+      border-radius: 21px;
+      background: var(--surface-solid);
+      padding: 26px;
+      overflow-y: auto;
+    }
+    .reader-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="prismParticles"></canvas>
+
+  <div class="site-wrap">
+    <!-- 顶部导航 -->
+    <nav class="top-nav">
+      <div class="top-nav-inner">
+        <a href="index.html" class="brand">
+          <span class="brand-star">✦</span>
+          <span id="navBrandName">Prism Tavern</span>
+        </a>
+        <div class="nav-links">
+          <a href="#top" class="nav-link active">🏠 主页</a>
+          <a href="#tools" class="nav-link">🧰 工具馆</a>
+          <a href="#posts" class="nav-link">📝 折腾手记</a>
+          <a href="tavern.html" class="nav-link secret">🐱 秘密小屋</a>
+          <button class="theme-toggle" id="themeToggleBtn">☀️ 日间晶体</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 1. 主页名片 Hero -->
+    <section class="prism-card" id="top">
+      <div class="prism-card-inner">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-pill" id="heroBadge">✦ 个人主页 · 创意工具 · 折腾手记 · 秘密酒馆</div>
+            <h1 class="hero-title" id="heroTitle">欢迎光临我的暗夜棱镜小站</h1>
+            <p class="hero-desc" id="heroSubtitle"></p>
+            <div class="hero-actions">
+              <a href="tavern.html" class="btn-gallium">🐱 推开酒馆门（秘密小屋）</a>
+              <a href="tools/tavern-gacha.html" class="btn-prism">🎴 玩一局盲盒抽卡</a>
+              <a href="#posts" class="btn-ghost">📝 看折腾手记</a>
+              <a id="githubLink" href="https://github.com/DSSYAI" target="_blank" rel="noopener noreferrer" class="btn-ghost">GitHub ↗</a>
+            </div>
+          </div>
+
+          <!-- 交互式棱镜名片卡 -->
+          <div class="mini-holo-stage">
+            <div class="mini-holo" id="miniHoloCard">
+              <div class="mini-holo-inner">
+                <div class="mini-holo-sheen" id="miniHoloSheen"></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <svg width="46" height="46" viewBox="0 0 32 32" shape-rendering="crispEdges" style="border-radius:12px;background:rgba(179,136,255,0.14);padding:4px;">
+                      <rect x="6" y="4" width="4" height="4" fill="#9c7aff"/>
+                      <rect x="22" y="4" width="4" height="4" fill="#9c7aff"/>
+                      <rect x="7" y="5" width="2" height="2" fill="#ffb8d9"/>
+                      <rect x="23" y="5" width="2" height="2" fill="#ffb8d9"/>
+                      <rect x="6" y="8" width="20" height="16" rx="2" fill="#8b66f0"/>
+                      <rect x="22" y="7" width="3" height="3" fill="#70f3ff"/>
+                      <rect x="8" y="10" width="16" height="12" fill="#fde9ef"/>
+                      <rect x="10" y="14" width="3" height="3" fill="#5e35b1"/>
+                      <rect x="19" y="14" width="3" height="3" fill="#5e35b1"/>
+                      <rect x="15" y="17" width="2" height="1" fill="#ff7eb3"/>
+                    </svg>
+                    <div>
+                      <div style="font-weight:800;font-size:16px;" id="cardHandle">DSSYAI</div>
+                      <div style="font-size:12px;color:var(--text-muted);">Obsidian Prism · Tavern Host</div>
+                    </div>
+                  </div>
+                  <span class="tag gold">UR ∞</span>
+                </div>
+
+                <p style="margin:12px 0 0;font-size:13px;color:var(--text-muted);">
+                  「把想写的代码、顺手的小工具、奇怪的脑洞和酒馆壁炉全塞进同一个域名里。」
+                </p>
+
+                <div class="mini-stats">
+                  <div class="mini-stat-box">
+                    <strong id="statTools">3</strong>
+                    <span>原创小站/工具</span>
+                  </div>
+                  <div class="mini-stat-box">
+                    <strong id="statPosts">3</strong>
+                    <span>折腾文章</span>
+                  </div>
+                  <div class="mini-stat-box">
+                    <strong>0ms</strong>
+                    <span>零构建秒开</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 作品与小工具陈列馆 -->
+    <section class="prism-card section-gap" id="tools">
+      <div class="prism-card-inner">
+        <div class="section-header">
+          <h2>🧰 作品与小工具陈列馆</h2>
+          <span class="section-sub">每个都是独立 HTML 页面，新增工具直接丢进 <code>tools/</code> 目录即可</span>
+        </div>
+        <div class="grid-auto" id="toolsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 3. 博客 / 折腾手记 -->
+    <section class="prism-card section-gap" id="posts">
+      <div class="prism-card-inner">
+        <div class="section-header">
+          <h2>📝 博客与折腾手记</h2>
+          <span class="section-sub">纯前端加载 <code>posts/*.md</code>，支持搜索、分类筛选与一键阅读</span>
+        </div>
+
+        <div class="blog-controls">
+          <div class="filter-pills" id="categoryPills"></div>
+          <input type="search" class="search-input" id="postSearchInput" placeholder="搜索文章标题或关键词…" />
+        </div>
+
+        <div class="post-list" id="postList"></div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span id="footerStatus">Powered by GitHub Pages · 纯静态零构建</span>
+      · 记得去 <a href="tavern.html" style="color:var(--accent-gold);font-weight:700;">🐱 秘密小屋</a> 摸摸小猫猫～
+    </footer>
+  </div>
+
+  <!-- Markdown 阅读弹窗 -->
+  <div class="reader-backdrop" id="readerModal" onclick="if(event.target===this) closePostReader()">
+    <div class="reader-box">
+      <div class="reader-inner">
+        <div class="reader-top">
+          <div>
+            <div id="readerMeta" style="font-size:12.5px;color:var(--text-muted);margin-bottom:4px;"></div>
+            <h2 id="readerTitle" style="margin:0;font-size:22px;"></h2>
+          </div>
+          <button class="btn-ghost" onclick="closePostReader()">✕ 关闭</button>
+        </div>
+        <article class="md-body" id="readerBody"></article>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/site-data.js"></script>
+  <script src="js/markdown.js"></script>
+  <script src="js/neko-widget.js"></script>
+  <script>
+    initThemeToggle();
+    initPrismParticles();
+    mountNekoWidget("");
+
+    const data = window.SITE_DATA;
+    document.getElementById("navBrandName").textContent = data.profile.siteName;
+    document.getElementById("heroBadge").textContent = data.profile.badge;
+    document.getElementById("heroTitle").textContent = data.profile.heroTitle;
+    document.getElementById("heroSubtitle").textContent = data.profile.heroSubtitle;
+    document.getElementById("cardHandle").textContent = data.profile.handle;
+    document.getElementById("githubLink").href = data.profile.githubUrl;
+    document.getElementById("footerStatus").textContent = data.profile.statusNote;
+    document.getElementById("statTools").textContent = data.tools.length;
+    document.getElementById("statPosts").textContent = data.posts.length;
+
+    // 迷你棱镜卡 3D 视差晃动
+    const miniCard = document.getElementById("miniHoloCard");
+    const miniSheen = document.getElementById("miniHoloSheen");
+    miniCard.addEventListener("mousemove", (e) => {
+      const r = miniCard.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      miniCard.style.transform = `rotateX(${(0.5 - y) * 14}deg) rotateY(${(x - 0.5) * 16}deg)`;
+      miniSheen.style.setProperty("--mx", `${x * 100}%`);
+      miniSheen.style.setProperty("--my", `${y * 100}%`);
+    });
+    miniCard.addEventListener("mouseleave", () => {
+      miniCard.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+
+    // 渲染工具陈列馆
+    const toolsGrid = document.getElementById("toolsGrid");
+    toolsGrid.innerHTML = data.tools
+      .map(
+        (t) => `
+      <a class="glass-tile" href="${t.url}">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:26px;">${t.icon}</span>
+            <span class="tag ${t.badgeStyle}">${t.badge}</span>
+          </div>
+          <h3 style="margin:10px 0 6px;font-size:17px;">${t.title}</h3>
+          <p style="margin:0;font-size:13px;color:var(--text-muted);">${t.desc}</p>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div class="tag-row">
+            ${t.tags.map((tg) => `<span class="tag">${tg}</span>`).join("")}
+          </div>
+          <span style="font-size:13px;font-weight:700;color:var(--accent-cyan);">打开 →</span>
+        </div>
+      </a>
+    `
+      )
+      .join("");
+
+    // 渲染博客文章与筛选
+    let activeCategory = "全部";
+    let searchKeyword = "";
+    const categories = ["全部", ...new Set(data.posts.map((p) => p.category))];
+
+    function renderCategories() {
+      const wrap = document.getElementById("categoryPills");
+      wrap.innerHTML = categories
+        .map(
+          (cat) =>
+            `<button class="filter-pill ${cat === activeCategory ? "active" : ""}" onclick="setCategory('${cat}')">${cat}</button>`
+        )
+        .join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderPosts();
+    }
+
+    function renderPosts() {
+      const kw = searchKeyword.trim().toLowerCase();
+      const filtered = data.posts.filter((p) => {
+        const matchCat = activeCategory === "全部" || p.category === activeCategory;
+        const matchKw =
+          !kw ||
+          p.title.toLowerCase().includes(kw) ||
+          p.summary.toLowerCase().includes(kw) ||
+          p.category.toLowerCase().includes(kw);
+        return matchCat && matchKw;
+      });
+
+      const listEl = document.getElementById("postList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="glass-tile" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">没有找到匹配的文章喵～试试换个关键词？</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map(
+          (p) => `
+        <div class="glass-tile post-card" onclick="openPostReader('${p.slug}')">
+          <div>
+            <div class="post-meta">
+              <span class="tag cyan">${p.category}</span>
+              <span>${p.date} · ${p.readTime}</span>
+            </div>
+            <h3 class="post-title">${p.title}</h3>
+          </div>
+          <p class="post-summary">${p.summary}</p>
+          <div style="font-size:13px;font-weight:700;color:var(--accent-purple);">点击阅读正文 →</div>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    document.getElementById("postSearchInput").addEventListener("input", (e) => {
+      searchKeyword = e.target.value;
+      renderPosts();
+    });
+
+    async function openPostReader(slug) {
+      const post = data.posts.find((p) => p.slug === slug);
+      if (!post) return;
+      document.getElementById("readerTitle").textContent = post.title;
+      document.getElementById("readerMeta").textContent = `${post.category} · ${post.date} · 预计阅读 ${post.readTime}`;
+      const bodyEl = document.getElementById("readerBody");
+      bodyEl.innerHTML = "<p style='color:var(--text-muted);'>正在加载文章正文…</p>";
+      document.getElementById("readerModal").classList.add("open");
+      window.playSoftChime([587, 880], 0.1);
+
+      try {
+        const resp = await fetch(post.file);
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const md = await resp.text();
+        bodyEl.innerHTML = window.renderSimpleMarkdown(md);
+      } catch (err) {
+        bodyEl.innerHTML = `
+          <blockquote>提示：当前如果直接以本地 <code>file://</code> 协议双击打开网页，浏览器安全策略会阻止读取外部 <code>.md</code> 文件；部署到 GitHub Pages（HTTPS）或本地起一个轻量 HTTP 服务即可正常阅读全文！</blockquote>
+          <p>${post.summary}</p>
+        `;
+      }
+    }
+
+    function closePostReader() {
+      document.getElementById("readerModal").classList.remove("open");
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closePostReader();
+    });
+
+    renderCategories();
+    renderPosts();
+  </script>
+</body>
+</html>

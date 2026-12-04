@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎴 酒馆奇遇盲盒机 · Prism Tavern</title>
+  <link rel="stylesheet" href="../css/theme.css" />
+  <style>
+    .gacha-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .gacha-grid { grid-template-columns: 1fr; }
+    }
+    .card-box-3d {
+      perspective: 1000px;
+      display: flex;
+      justify-content: center;
+    }
+    .gacha-card {
+      width: 330px;
+      border-radius: 20px;
+      padding: 4px;
+      background: linear-gradient(135deg, #b8b3a2, #8e8979, #d3cebe);
+      transition: transform 0.14s ease-out;
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
+      user-select: none;
+    }
+    .gacha-card.tier-R { background: linear-gradient(135deg, #3b82f6, #60a5fa, #2563eb); }
+    .gacha-card.tier-SR { background: linear-gradient(135deg, #8b5cf6, #c084fc, #7c3aed); }
+    .gacha-card.tier-SSR { background: linear-gradient(135deg, #ffd166, #ff9f43, #fff3b0); }
+    .gacha-card.tier-UR {
+      background: linear-gradient(135deg, #ff7eb3, #ffd166, #70f3ff, #b388ff, #ff7eb3);
+      background-size: 250% 250%;
+      animation: prismFlow 6s ease infinite;
+    }
+    .gacha-card-body {
+      position: relative;
+      border-radius: 17px;
+      background: linear-gradient(180deg, #f4efe3 0%, #eae2cf 100%);
+      color: #241f18;
+      padding: 14px;
+      overflow: hidden;
+    }
+    .gacha-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: overlay;
+      opacity: 0.7;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.9), rgba(112,243,255,0.4) 30%, transparent 72%);
+    }
+    .tier-chip {
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .tier-chip.N { background: #7f7a6d; }
+    .tier-chip.R { background: #2563eb; }
+    .tier-chip.SR { background: #7c3aed; }
+    .tier-chip.SSR { background: #d98200; }
+    .tier-chip.UR { background: linear-gradient(120deg, #ff6b9d, #ffa63d, #2ed573, #1e90ff, #a55eea); }
+
+    .binder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .binder-item {
+      cursor: pointer;
+      padding: 11px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.18s ease;
+    }
+    .binder-item:hover {
+      background: var(--surface-hover);
+      border-color: rgba(179, 136, 255, 0.55);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="prismParticles"></canvas>
+
+  <div class="site-wrap">
+    <nav class="top-nav">
+      <div class="top-nav-inner">
+        <a href="../index.html" class="brand">
+          <span class="brand-star">✦</span>
+          <span>Prism Tavern</span>
+        </a>
+        <div class="nav-links">
+          <a href="../index.html" class="nav-link">🏠 主页</a>
+          <a href="../index.html#tools" class="nav-link active">🧰 工具馆</a>
+          <a href="../tavern.html" class="nav-link secret">🐱 秘密小屋</a>
+          <button class="theme-toggle" id="themeToggleBtn">☀️ 日间晶体</button>
+        </div>
+      </div>
+    </nav>
+
+    <section class="prism-card">
+      <div class="prism-card-inner">
+        <div class="section-header">
+          <h2>🎴 酒馆奇遇盲盒机 · 原创全息抽卡</h2>
+          <span class="section-sub">纯本地存档，自带 JSON 一键导出与导入，绝不怕换设备丢档！</span>
+        </div>
+
+        <div class="gacha-grid">
+          <div>
+            <div class="card-box-3d">
+              <div class="gacha-card" id="gachaCard">
+                <div class="gacha-card-body">
+                  <div class="gacha-sheen" id="gachaSheen"></div>
+                  <div id="gachaArtBox" style="border-radius:12px;padding:24px 14px;text-align:center;background:linear-gradient(135deg,#1c1833,#36255c);color:#fff;position:relative;">
+                    <div id="gachaEmoji" style="font-size:48px;">✨</div>
+                    <div id="gachaTitleSub" style="font-size:12px;opacity:0.85;margin-top:6px;">PRISM TAVERN PASS</div>
+                    <div id="gachaNo" style="position:absolute;left:8px;bottom:6px;font-family:monospace;font-size:11px;opacity:0.78;">NO. 000000</div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="tier-chip N" id="gachaTier">N</span>
+                      <strong id="gachaName" style="font-size:17px;">点击下方开包！</strong>
+                    </div>
+                    <strong id="gachaScore" style="font-size:19px;">--</strong>
+                  </div>
+                  <div id="gachaOrigin" style="font-size:12px;color:#5b5143;margin-top:5px;">
+                    未知纪元 · 酒馆门口的冒险者
+                  </div>
+                  <div id="gachaWish" style="margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(120,95,60,0.1);font-size:12px;color:#453b2d;">
+                    「试试今天的手气能不能一发开出彩虹 UR！」
+                  </div>
+                  <div id="gachaTalents" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:16px;justify-content:center;flex-wrap:wrap;">
+              <button class="btn-gallium" onclick="pullPack(1)">🎴 单抽一包</button>
+              <button class="btn-prism" onclick="pullPack(5)">✨ 五连开包</button>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+              <div>
+                <strong style="font-size:16px;">📚 我的酒馆图鉴（<span id="binderCount">0</span> 张 · 已开 <span id="packCount">0</span> 包）</strong>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn-ghost" onclick="exportSave()">⬇️ 导出存档 JSON</button>
+                <button class="btn-ghost" onclick="triggerImport()">⬆️ 导入存档 JSON</button>
+                <input type="file" id="importFile" accept=".json" style="display:none;" />
+              </div>
+            </div>
+
+            <div class="binder-grid" id="binderGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <a href="../index.html" style="color:var(--accent-cyan);font-weight:700;">← 返回主页</a> · 酒馆奇遇盲盒机
+    </footer>
+  </div>
+
+  <script src="../js/neko-widget.js"></script>
+  <script>
+    initThemeToggle();
+    initPrismParticles();
+    mountNekoWidget("../");
+
+    const SAVE_KEY = "prism_tavern_gacha_save_v1";
+    const POOL = {
+      UR: [
+        { emoji: "🐱🌈", name: "酒馆守炉紫瞳猫", score: 178, origin: "星辰历2026年 · 壁炉酒馆", wish: "希望能一直陪在写代码的主人身边", talents: ["UR 暖炉护佑", "UR 棱镜共鸣", "SSR 吃大米"] },
+        { emoji: "⚡🔭", name: "棱镜观测者·法拉第", score: 171, origin: "1791年 · 伦敦 · 电磁先驱", wish: "想看见磁场缠绕成光线的模样", talents: ["UR 好奇心", "UR 实验直觉", "SSR 毅力"] },
+        { emoji: "🐉💎", name: "液态金属白龙", score: 168, origin: "幻想纪元 · 晶石高塔", wish: "希望龙鳞的光泽永远像金属镓一样炫酷", talents: ["UR 折射之翼", "SSR 深呼吸", "R 发呆"] }
+      ],
+      SSR: [
+        { emoji: "🎨✨", name: "星空调色师", score: 148, origin: "1889年 · 阿尔勒 · 画室", wish: "想画出比夜色更温柔的蓝紫色", talents: ["SSR 色彩直觉", "SSR 熬夜力"] },
+        { emoji: "🧪🔮", name: "炼金烧瓶学者", score: 144, origin: "1661年 · 牛津 · 实验室", wish: "希望今天这锅反应别冒白烟了", talents: ["SSR 精准滴定", "R 耐烫"] },
+        { emoji: "🐳🌊", name: "深海信号蓝鲸", score: 141, origin: "海洋纪元 · 太平洋底", wish: "想顺着海底光缆游向另一端", talents: ["SSR 低频共振", "R 吐泡泡"] }
+      ],
+      SR: [
+        { emoji: "🦀🔧", name: "横行修 Bug 小蟹", score: 126, origin: "终端时代 · 命令行街道", wish: "想把最后一行报错改绿就去睡觉", talents: ["SR 钳子重构", "R 不屈"] },
+        { emoji: "☕📜", name: "深夜热可可店长", score: 122, origin: "现代 · 不打烊酒馆", wish: "想给每位熬夜旅客递上一杯热饮", talents: ["SR 拉花大师", "R 倾听"] }
+      ],
+      R: [
+        { emoji: "🍞🕯️", name: "烘烤面包的学徒", score: 103, origin: "中世纪 · 石头面包房", wish: "想烤出一只外酥里嫩的牛角包", talents: ["R 嗅觉灵敏"] },
+        { emoji: "🧭🗺️", name: "迷路的绘图员", score: 98, origin: "大航海时代 · 小木船", wish: "希望能顺利找回港口的方向", talents: ["R 看星星"] }
+      ],
+      N: [
+        { emoji: "🪨🌿", name: "湖边捡石头的路人", score: 42, origin: "公元前8000年 · 盐湖岸", wish: "今天水很凉快，心情居然有89分", talents: ["运气 0 (但幸福 89)"] },
+        { emoji: "🌾🍚", name: "专心干饭的小村民", score: 58, origin: "农耕时代 · 平原村落", wish: "就想好好吃一碗刚盛出来的热米饭", talents: ["R 消化力"] }
+      ]
+    };
+
+    const TIER_RANK = { UR: 0, SSR: 1, SR: 2, R: 3, N: 4 };
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { packs: 0, cards: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      renderBinder();
+    }
+
+    function rollTier() {
+      const r = Math.random() * 100;
+      if (r < 4) return "UR";
+      if (r < 16) return "SSR";
+      if (r < 38) return "SR";
+      if (r < 72) return "R";
+      return "N";
+    }
+
+    function pullPack(count) {
+      let best = null;
+      for (let i = 0; i < count; i++) {
+        state.packs++;
+        const tier = rollTier();
+        const list = POOL[tier];
+        const tpl = list[Math.floor(Math.random() * list.length)];
+        const jitter = Math.floor(Math.random() * 5) - 2;
+        const card = {
+          id: "NO. " + String(Math.floor(100000 + Math.random() * 899999)),
+          tier,
+          emoji: tpl.emoji,
+          name: tpl.name,
+          score: Math.max(1, tpl.score + jitter),
+          origin: tpl.origin,
+          wish: tpl.wish,
+          talents: tpl.talents
+        };
+        if (!state.cards.some((c) => c.name === card.name && c.tier === card.tier)) {
+          state.cards.push(card);
+        }
+        if (!best || TIER_RANK[card.tier] < TIER_RANK[best.tier]) best = card;
+      }
+      saveState();
+      showCard(best);
+      if (best.tier === "UR" || best.tier === "SSR") {
+        window.playSoftChime([587, 784, 988, 1175], 0.18);
+      } else {
+        window.playSoftChime([523, 659], 0.1);
+      }
+    }
+
+    function showCard(c) {
+      if (!c) return;
+      const box = document.getElementById("gachaCard");
+      box.className = "gacha-card tier-" + c.tier;
+      document.getElementById("gachaEmoji").textContent = c.emoji;
+      document.getElementById("gachaNo").textContent = c.id;
+      const t = document.getElementById("gachaTier");
+      t.className = "tier-chip " + c.tier;
+      t.textContent = c.tier;
+      document.getElementById("gachaName").textContent = c.name;
+      document.getElementById("gachaScore").textContent = c.score;
+      document.getElementById("gachaOrigin").textContent = c.origin;
+      document.getElementById("gachaWish").textContent = "此时的愿望：「" + c.wish + "」";
+      document.getElementById("gachaTalents").innerHTML = c.talents
+        .map((x) => `<span class="tag" style="color:#2d251b;background:rgba(0,0,0,0.08);border-color:rgba(0,0,0,0.16);">${x}</span>`)
+        .join("");
+    }
+
+    function renderBinder() {
+      document.getElementById("binderCount").textContent = state.cards.length;
+      document.getElementById("packCount").textContent = state.packs;
+      const sorted = [...state.cards].sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || b.score - a.score);
+      const grid = document.getElementById("binderGrid");
+      if (!sorted.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-muted);font-size:13px;padding:18px;text-align:center;">图鉴还是空的，点击左侧抽一包吧～</div>`;
+        return;
+      }
+      window._sortedBinder = sorted;
+      grid.innerHTML = sorted
+        .map(
+          (c, i) => `
+        <div class="binder-item" onclick="showCard(window._sortedBinder[${i}])">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="tier-chip ${c.tier}">${c.tier}</span>
+            <strong style="color:var(--accent-gold);">${c.score} 分</strong>
+          </div>
+          <div style="font-weight:700;font-size:14px;margin-top:6px;">${c.emoji} ${c.name}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">${c.origin}</div>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    function exportSave() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "prism-tavern-gacha-save.json";
+      a.click();
+      window.playSoftChime([660, 880], 0.12);
+    }
+
+    function triggerImport() {
+      document.getElementById("importFile").click();
+    }
+
+    document.getElementById("importFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (Array.isArray(parsed.cards)) {
+          state = { packs: Number(parsed.packs || 0), cards: parsed.cards };
+          saveState();
+          if (state.cards.length) showCard(state.cards[0]);
+          alert("存档导入成功！");
+        } else {
+          alert("存档格式不太对喵～");
+        }
+      } catch (err) {
+        alert("读取 JSON 失败：" + err.message);
+      }
+      e.target.value = "";
+    });
+
+    // 3D 视差晃动
+    const gc = document.getElementById("gachaCard");
+    const gs = document.getElementById("gachaSheen");
+    gc.addEventListener("mousemove", (e) => {
+      const r = gc.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      gc.style.transform = `rotateX(${(0.5 - y) * 18}deg) rotateY(${(x - 0.5) * 20}deg)`;
+      gs.style.setProperty("--mx", `${x * 100}%`);
+      gs.style.setProperty("--my", `${y * 100}%`);
+    });
+    gc.addEventListener("mouseleave", () => {
+      gc.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+
+    renderBinder();
+    if (state.cards.length) showCard(state.cards[0]);
+  </script>
+</body>
+</html>

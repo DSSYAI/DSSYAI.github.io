@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🐱 酒馆猫猫秘密小屋 · Prism Tavern</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <style>
+    .tavern-stage {
+      position: relative;
+      border-radius: 20px;
+      padding: 28px 22px 22px;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(255, 148, 60, 0.34), transparent 52%),
+        linear-gradient(180deg, #171014 0%, #241713 62%, #352015 100%);
+      border: 1px solid rgba(255, 189, 102, 0.36);
+      overflow: hidden;
+      color: #fff3df;
+    }
+
+    .fireplace-wrap {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 840px) {
+      .fireplace-wrap { grid-template-columns: 1fr; }
+    }
+
+    /* 原创 SVG 魔法壁炉与小猫猫舞台 */
+    .hearth-scene {
+      position: relative;
+      border-radius: 16px;
+      background: rgba(8, 6, 10, 0.42);
+      border: 1px solid rgba(255, 185, 95, 0.25);
+      padding: 20px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .flame-pulse {
+      animation: flameDance 1.4s ease-in-out infinite alternate;
+      transform-origin: center bottom;
+    }
+    @keyframes flameDance {
+      0% { transform: scaleY(0.94) scaleX(1.02); opacity: 0.88; }
+      100% { transform: scaleY(1.07) scaleX(0.96); opacity: 1; }
+    }
+    .cat-breathe {
+      animation: catBob 2.8s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    @keyframes catBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .tavern-speech {
+      margin-top: 12px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: rgba(179, 136, 255, 0.16);
+      border: 1px solid rgba(179, 136, 255, 0.4);
+      font-size: 14px;
+      color: #f7f0ff;
+      min-height: 54px;
+      line-height: 1.6;
+    }
+
+    .tavern-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      justify-content: center;
+    }
+
+    /* 3D 棱镜卡 */
+    .holo-3d-wrap {
+      perspective: 1000px;
+      display: flex;
+      justify-content: center;
+    }
+    .tavern-ur-card {
+      position: relative;
+      width: 320px;
+      border-radius: 20px;
+      padding: 4px;
+      background: linear-gradient(135deg, #ff7eb3, #ffd166, #70f3ff, #b388ff, #ff7eb3);
+      background-size: 250% 250%;
+      animation: prismFlow 6s ease infinite;
+      transition: transform 0.14s ease-out;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.6), 0 0 28px rgba(179, 136, 255, 0.25);
+      user-select: none;
+    }
+    .tavern-ur-body {
+      position: relative;
+      border-radius: 17px;
+      background: linear-gradient(180deg, #f5f0e2 0%, #eae2cf 100%);
+      color: #252019;
+      padding: 14px;
+      overflow: hidden;
+    }
+    .tavern-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: overlay;
+      opacity: 0.72;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.9), rgba(112,243,255,0.4) 30%, rgba(255,126,179,0.35) 55%, transparent 78%);
+    }
+
+    /* 四宠同台 */
+    .pets-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (max-width: 720px) {
+      .pets-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .pet-slot {
+      cursor: pointer;
+      text-align: center;
+      padding: 16px 10px 12px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.30);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s;
+    }
+    .pet-slot:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 209, 102, 0.6);
+    }
+    .pet-slot.hop svg {
+      animation: petJump 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes petJump {
+      0% { transform: translateY(0); }
+      45% { transform: translateY(-16px) scale(1.12); }
+      100% { transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="prismParticles"></canvas>
+
+  <div class="site-wrap">
+    <nav class="top-nav">
+      <div class="top-nav-inner">
+        <a href="index.html" class="brand">
+          <span class="brand-star">✦</span>
+          <span>Prism Tavern</span>
+        </a>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link">🏠 主页</a>
+          <a href="index.html#tools" class="nav-link">🧰 工具馆</a>
+          <a href="index.html#posts" class="nav-link">📝 折腾手记</a>
+          <a href="tavern.html" class="nav-link secret active">🐱 秘密小屋</a>
+          <button class="theme-toggle" id="themeToggleBtn">☀️ 日间晶体</button>
+        </div>
+      </div>
+    </nav>
+
+    <section class="prism-card">
+      <div class="prism-card-inner">
+        <div class="section-header">
+          <h2>🔥 酒馆猫猫秘密小屋</h2>
+          <span class="section-sub">点击小猫猫、四只像素伙伴，或者晃动右边的 3D 彩虹卡试试看～</span>
+        </div>
+
+        <div class="tavern-stage">
+          <div class="fireplace-wrap">
+            <!-- 左侧：壁炉 + 可互动小猫猫 -->
+            <div class="hearth-scene">
+              <svg id="tavernStageSvg" viewBox="0 0 380 230" width="100%" style="max-width:420px;height:auto;">
+                <!-- 石砌壁炉 -->
+                <rect x="30" y="25" width="170" height="175" rx="10" fill="#2c2427" stroke="#57474b" stroke-width="3"/>
+                <rect x="20" y="18" width="190" height="18" rx="6" fill="#4e3629" stroke="#75523d" stroke-width="2"/>
+                <path d="M55 200 L55 112 A60 56 0 0 1 175 112 L175 200 Z" fill="#130b09"/>
+                <!-- 火焰 -->
+                <g class="flame-pulse">
+                  <path d="M115 186 C86 186 78 152 100 128 C105 142 114 136 116 114 C135 130 148 158 136 186 Z" fill="#ff7b29"/>
+                  <path d="M116 186 C98 186 96 164 110 146 C117 156 125 148 124 138 C134 152 132 174 126 186 Z" fill="#ffd166"/>
+                </g>
+                <!-- 木柴 -->
+                <rect x="82" y="180" width="66" height="12" rx="5" fill="#5e3722"/>
+                <!-- 壁炉架小药水瓶 -->
+                <rect x="42" y="2" width="12" height="16" rx="3" fill="#70f3ff" opacity="0.85"/>
+                <rect x="64" y="5" width="10" height="13" rx="3" fill="#ff7eb3" opacity="0.85"/>
+                <rect x="172" y="3" width="12" height="15" rx="3" fill="#b388ff" opacity="0.85"/>
+
+                <!-- 右侧：守护小猫猫 -->
+                <g id="tavernCatSvg" class="cat-breathe" style="cursor:pointer;" onclick="petTavernCat()">
+                  <!-- 尾巴 -->
+                  <path d="M312 178 Q352 162 346 130" fill="none" stroke="#8b66f0" stroke-width="11" stroke-linecap="round"/>
+                  <!-- 身体 & 小斗篷 -->
+                  <ellipse cx="272" cy="176" rx="38" ry="30" fill="#2c2540"/>
+                  <polygon points="272,150 250,174 294,174" fill="#463a66"/>
+                  <!-- 围巾宝石 -->
+                  <polygon points="272,148 278,156 272,164 266,156" fill="#70f3ff"/>
+                  <!-- 头部 -->
+                  <circle cx="272" cy="108" r="44" fill="#8b66f0"/>
+                  <!-- 猫耳 -->
+                  <polygon points="234,86 238,44 262,74" fill="#8b66f0"/>
+                  <polygon points="240,80 242,54 256,74" fill="#ffb8d9"/>
+                  <polygon points="310,86 306,44 282,74" fill="#8b66f0"/>
+                  <polygon points="304,80 302,54 288,74" fill="#ffb8d9"/>
+                  <!-- 呆毛 -->
+                  <path d="M272 64 Q266 44 282 48" fill="none" stroke="#8b66f0" stroke-width="5" stroke-linecap="round"/>
+                  <!-- 脸盘 -->
+                  <ellipse cx="272" cy="114" rx="33" ry="26" fill="#fff0f5"/>
+                  <!-- 紫刘海 -->
+                  <path d="M232 98 Q254 74 272 90 Q292 74 312 98 Q290 88 272 98 Q254 88 232 98 Z" fill="#7a56e1"/>
+                  <!-- 星星发卡 -->
+                  <polygon points="302,68 306,77 315,81 306,85 302,94 298,85 289,81 298,77" fill="#70f3ff" stroke="#ffffff" stroke-width="1.5"/>
+                  <!-- 眼睛（默认） -->
+                  <g id="catEyesNormal">
+                    <ellipse cx="256" cy="113" rx="6" ry="7.5" fill="#5b2ec4"/>
+                    <ellipse cx="288" cy="113" rx="6" ry="7.5" fill="#5b2ec4"/>
+                    <circle cx="254" cy="110" r="2.2" fill="#fff"/>
+                    <circle cx="286" cy="110" r="2.2" fill="#fff"/>
+                  </g>
+                  <!-- 眼睛（>< 害羞） -->
+                  <g id="catEyesXd" style="display:none;">
+                    <path d="M249 108 L261 113 L249 118" fill="none" stroke="#5b2ec4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M295 108 L283 113 L295 118" fill="none" stroke="#5b2ec4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </g>
+                  <!-- 腮红与猫嘴 -->
+                  <ellipse cx="246" cy="122" rx="6" ry="3" fill="#ff9bc2" opacity="0.75"/>
+                  <ellipse cx="298" cy="122" rx="6" ry="3" fill="#ff9bc2" opacity="0.75"/>
+                  <path d="M266 121 Q269 126 272 121 Q275 126 278 121" fill="none" stroke="#d9538a" stroke-width="2.2" stroke-linecap="round"/>
+                </g>
+
+                <!-- 木地板 -->
+                <line x1="15" y1="202" x2="365" y2="202" stroke="#75523d" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+
+              <div class="tavern-speech" id="tavernSpeech">
+                喵呜～壁炉正旺着呢！戳一下我的小脑袋、喂我吃一口大米，或者把鼠标放到右边的全息卡上晃一晃试试！
+              </div>
+
+              <div class="tavern-actions">
+                <button class="btn-prism" onclick="petTavernCat()">✋ 摸摸小猫猫 (<span id="tavernPetCount">0</span>)</button>
+                <button class="btn-gallium" onclick="feedTavernRice()">🍚 投喂一口大米</button>
+                <a href="tools/tavern-gacha.html" class="btn-prism">🎴 去玩盲盒抽卡 →</a>
+              </div>
+            </div>
+
+            <!-- 右侧：3D 棱镜全息 UR 纪念卡 -->
+            <div class="holo-3d-wrap">
+              <div class="tavern-ur-card" id="tavernUrCard">
+                <div class="tavern-ur-body">
+                  <div class="tavern-sheen" id="tavernUrSheen"></div>
+                  <div style="border-radius:12px;overflow:hidden;border:2px solid rgba(50,40,30,0.2);background:linear-gradient(135deg,#21193a,#4a2c7a,#1a2c48);padding:18px;text-align:center;color:#fff;position:relative;">
+                    <div style="font-size:42px;">🐱🌈</div>
+                    <div style="font-weight:800;font-size:15px;margin-top:6px;">PRISM TAVERN KEEPER</div>
+                    <div style="position:absolute;left:8px;bottom:6px;font-family:monospace;font-size:11px;opacity:0.8;">NO. 00000000001</div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="tag gold" style="background:linear-gradient(120deg,#ff6b9d,#ffa63d,#2ed573,#1e90ff,#a55eea);color:#fff;border:none;">UR</span>
+                      <strong style="font-size:17px;">酒馆守炉小猫</strong>
+                    </div>
+                    <strong style="font-size:20px;">999</strong>
+                  </div>
+                  <div style="font-size:12px;color:#5a5042;margin-top:4px;">
+                    2026年 · 暗夜棱镜酒馆 · 原创馆主卡
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(0,0,0,0.1);border-bottom:1px solid rgba(0,0,0,0.1);padding:6px 0;margin-top:8px;text-align:center;font-size:11px;">
+                    <div><span style="color:#776c5d;display:block;">萌度</span><strong>100</strong></div>
+                    <div><span style="color:#776c5d;display:block;">算力</span><strong>∞</strong></div>
+                    <div><span style="color:#776c5d;display:block;">忠诚度</span><strong>MAX</strong></div>
+                  </div>
+                  <div style="margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(120,95,60,0.1);font-size:12px;color:#463b2d;">
+                    此时的愿望：「希望每一个路过这间小站的人，都能顺手收获一点好心情！」
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
+                    <span class="tag" style="color:#5b1ea6;">UR 暖炉守夜</span>
+                    <span class="tag gold" style="color:#7d4c00;">SSR 液态棱镜</span>
+                    <span class="tag" style="color:#2b241d;">R 吃大米</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 四只像素伙伴 -->
+          <div style="margin-top:22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <strong style="font-size:15px;">🐾 酒馆地毯上的四只像素小伙伴（点点看它们会说什么！）</strong>
+            <button class="btn-ghost" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);" onclick="cheerAll()">✨ 全员起立欢呼</button>
+          </div>
+
+          <div class="pets-grid">
+            <div class="pet-slot" onclick="pokePet(0, this)">
+              <svg width="58" height="58" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                <rect x="2" y="3" width="2" height="3" fill="#ff7f50"/><rect x="12" y="3" width="2" height="3" fill="#ff7f50"/>
+                <rect x="3" y="5" width="10" height="6" fill="#e67348"/>
+                <rect x="5" y="7" width="1" height="2" fill="#1a1210"/><rect x="10" y="7" width="1" height="2" fill="#1a1210"/>
+                <rect x="1" y="7" width="2" height="2" fill="#e67348"/><rect x="13" y="7" width="2" height="2" fill="#e67348"/>
+                <rect x="4" y="11" width="1" height="3" fill="#d45d34"/><rect x="6" y="11" width="1" height="3" fill="#d45d34"/>
+                <rect x="9" y="11" width="1" height="3" fill="#d45d34"/><rect x="11" y="11" width="1" height="3" fill="#d45d34"/>
+              </svg>
+              <div style="font-weight:700;font-size:13.5px;margin-top:4px;">🦀 Claude 蟹</div>
+              <div id="petSay0" style="font-size:12px;color:#d6c6b2;margin-top:4px;min-height:32px;">钳子今天也很稳健！</div>
+            </div>
+
+            <div class="pet-slot" onclick="pokePet(1, this)">
+              <svg width="58" height="58" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                <rect x="3" y="3" width="2" height="2" fill="#9c7aff"/><rect x="11" y="3" width="2" height="2" fill="#9c7aff"/>
+                <rect x="3" y="5" width="10" height="6" fill="#8b66f0"/>
+                <rect x="5" y="7" width="1" height="2" fill="#181224"/><rect x="10" y="7" width="1" height="2" fill="#181224"/>
+                <rect x="7" y="9" width="2" height="1" fill="#ff9bc2"/>
+                <rect x="13" y="6" width="1" height="4" fill="#a88cff"/><rect x="14" y="5" width="1" height="2" fill="#a88cff"/>
+                <rect x="4" y="11" width="2" height="3" fill="#7c57e0"/><rect x="10" y="11" width="2" height="3" fill="#7c57e0"/>
+              </svg>
+              <div style="font-weight:700;font-size:13.5px;margin-top:4px;">🐱 Gemini 猫</div>
+              <div id="petSay1" style="font-size:12px;color:#d6c6b2;margin-top:4px;min-height:32px;">正在壁炉前打盹呼噜～</div>
+            </div>
+
+            <div class="pet-slot" onclick="pokePet(2, this)">
+              <svg width="58" height="58" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                <rect x="4" y="2" width="1" height="2" fill="#c7d5f0"/><rect x="9" y="2" width="1" height="2" fill="#c7d5f0"/>
+                <rect x="3" y="4" width="8" height="7" fill="#eef4ff"/>
+                <rect x="5" y="6" width="1" height="2" fill="#1b2640"/><rect x="8" y="6" width="1" height="2" fill="#1b2640"/>
+                <rect x="11" y="6" width="3" height="3" fill="#cfe0ff"/><rect x="12" y="4" width="2" height="2" fill="#b3ccf8"/>
+                <rect x="4" y="11" width="2" height="3" fill="#dce7fa"/><rect x="8" y="11" width="2" height="3" fill="#dce7fa"/>
+              </svg>
+              <div style="font-weight:700;font-size:13.5px;margin-top:4px;">🐉 GPT 白龙</div>
+              <div id="petSay2" style="font-size:12px;color:#d6c6b2;margin-top:4px;min-height:32px;">龙鳞烤得暖呼呼的！</div>
+            </div>
+
+            <div class="pet-slot" onclick="pokePet(3, this)">
+              <svg width="58" height="58" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                <rect x="7" y="2" width="1" height="2" fill="#82e9ff"/><rect x="6" y="3" width="3" height="1" fill="#82e9ff"/>
+                <rect x="2" y="5" width="10" height="6" fill="#2b7cff"/>
+                <rect x="3" y="9" width="8" height="2" fill="#a8d8ff"/>
+                <rect x="4" y="7" width="1" height="2" fill="#0d1b36"/>
+                <rect x="12" y="7" width="2" height="2" fill="#2b7cff"/>
+                <rect x="14" y="5" width="1" height="2" fill="#2b7cff"/><rect x="14" y="9" width="1" height="2" fill="#2b7cff"/>
+              </svg>
+              <div style="font-weight:700;font-size:13.5px;margin-top:4px;">🐳 DeepSeek 蓝鲸</div>
+              <div id="petSay3" style="font-size:12px;color:#d6c6b2;margin-top:4px;min-height:32px;">游过来吹个小水柱！</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <a href="index.html" style="color:var(--accent-cyan);font-weight:700;">← 返回主页</a> · 酒馆猫猫秘密小屋
+    </footer>
+  </div>
+
+  <script src="js/neko-widget.js"></script>
+  <script>
+    initThemeToggle();
+    initPrismParticles();
+    mountNekoWidget("");
+
+    let pets = Number(localStorage.getItem("prism_tavern_pets") || 0);
+    document.getElementById("tavernPetCount").textContent = pets;
+    const catQuotes = [
+      "喵呜＞＜ 被摸脑袋好舒服，呼噜呼噜～",
+      "壁炉里的火星一跳一跳的，待在这里超级安心！",
+      "右边的彩虹卡片用鼠标晃一晃，能看到棱镜反光哦 ✨",
+      "想去抽两包奇葩卡片吗？点下面就可以直接进盲盒抽卡机～"
+    ];
+    let qIdx = 0;
+
+    function showXdEyes() {
+      const n = document.getElementById("catEyesNormal");
+      const x = document.getElementById("catEyesXd");
+      n.style.display = "none";
+      x.style.display = "block";
+      setTimeout(() => {
+        n.style.display = "block";
+        x.style.display = "none";
+      }, 950);
+    }
+
+    function petTavernCat() {
+      pets++;
+      localStorage.setItem("prism_tavern_pets", pets);
+      document.getElementById("tavernPetCount").textContent = pets;
+      showXdEyes();
+      document.getElementById("tavernSpeech").textContent = catQuotes[qIdx % catQuotes.length];
+      qIdx++;
+      window.playSoftChime([740, 988, 1175], 0.14);
+    }
+
+    function feedTavernRice() {
+      showXdEyes();
+      document.getElementById("tavernSpeech").textContent = "🍚 啊呜～香喷喷的大米好好吃！猫猫思考力 +100！";
+      window.playSoftChime([523, 659, 784], 0.14);
+    }
+
+    // 3D 卡片视差
+    const card = document.getElementById("tavernUrCard");
+    const sheen = document.getElementById("tavernUrSheen");
+    card.addEventListener("mousemove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      card.style.transform = `rotateX(${(0.5 - y) * 18}deg) rotateY(${(x - 0.5) * 20}deg) scale(1.02)`;
+      sheen.style.setProperty("--mx", `${x * 100}%`);
+      sheen.style.setProperty("--my", `${y * 100}%`);
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+    });
+
+    // 四只像素宠物互动
+    const petLines = [
+      ["钳子今天也很稳健！", "横着走是为了优雅避坑～", "给酒馆端来两盘小饼干！"],
+      ["正在壁炉前打盹呼噜～", "发现一只路过的好人！", "喵呜～随时帮你看着小站！"],
+      ["龙鳞烤得暖呼呼的！", "来一发微弱无害的壁炉小火苗！", "今天也在认真发光发热～"],
+      ["游过来吹个小水柱！", "水花溅起一片彩虹折射～", "在深海里也很喜欢这间酒馆！"]
+    ];
+    function pokePet(i, el) {
+      el.classList.remove("hop");
+      void el.offsetWidth;
+      el.classList.add("hop");
+      const target = document.getElementById("petSay" + i);
+      const pool = petLines[i];
+      target.textContent = pool[(pool.indexOf(target.textContent) + 1) % pool.length];
+      window.playSoftChime([523 + i * 95, 784 + i * 95], 0.1);
+    }
+    function cheerAll() {
+      document.querySelectorAll(".pet-slot").forEach((el, i) => {
+        setTimeout(() => pokePet(i, el), i * 85);
+      });
+    }
+  </script>
+</body>
+</html>
